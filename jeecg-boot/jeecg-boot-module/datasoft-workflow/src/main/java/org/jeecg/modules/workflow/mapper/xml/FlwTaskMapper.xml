@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.workflow.mapper.FlwTaskMapper">
+
+    <select id="getListRunTask" resultType="org.jeecg.modules.workflow.domain.vo.FlowTaskVo">
+        select
+            t.id,
+            t.node_code,
+            t.node_name,
+            t.node_type,
+            (select node_ratio
+               from flow_node
+              where definition_id = t.definition_id
+                and node_code = t.node_code
+                and del_flag = '0')  as node_ratio,
+            t.definition_id,
+            t.instance_id,
+            t.create_time,
+            t.update_time,
+            t.tenant_id,
+            i.business_id,
+            i.flow_status,
+            t.flow_status as task_status,
+            i.create_by as flow_create_by,
+            t.create_by as task_create_by,
+            d.flow_name,
+            d.flow_code,
+            d.form_custom,
+            d.category,
+            COALESCE(t.form_path, d.form_path) as form_path,
+            d.version,
+            biz.business_code,
+            biz.business_title,
+            (
+                select GROUP_CONCAT(u.processed_by)
+                from flow_user u
+                where u.del_flag = '0'
+                  and u.type in ('1','2','3')
+                  and u.associated = t.id
+            ) as processed_bys,
+            t.lock_by,
+            t.early_warning_time,
+            t.overdue_time
+        from flow_task t
+            left join flow_definition d on t.definition_id = d.id
+            left join flow_instance i on t.instance_id = i.id
+            left join flow_instance_biz_ext biz on biz.instance_id = i.id
+        ${ew.customSqlSegment}
+        order by t.create_time desc
+    </select>
+
+    <select id="getFlowTaskById" resultType="org.jeecg.modules.workflow.domain.vo.FlowTaskVo">
+        select
+            t.id,
+            t.node_code,
+            t.node_name,
+            t.node_type,
+            (select node_ratio
+             from flow_node
+             where definition_id = t.definition_id
+               and node_code = t.node_code
+               and del_flag = '0')  as node_ratio,
+            t.definition_id,
+            t.instance_id,
+            t.create_time,
+            t.update_time,
+            t.tenant_id,
+            i.business_id,
+            i.flow_status,
+            t.flow_status as task_status,
+            i.create_by as flow_create_by,
+            t.create_by as task_create_by,
+            d.flow_name,
+            d.flow_code,
+            d.form_custom,
+            d.category,
+            COALESCE(t.form_path, d.form_path) as form_path,
+            d.version,
+            biz.business_code,
+            biz.business_title,
+            (
+                select GROUP_CONCAT(u.processed_by)
+                from flow_user u
+                where u.del_flag = '0'
+                  and u.type in ('1','2','3')
+                  and u.associated = t.id
+            ) as processed_bys,
+            t.lock_by,
+            t.early_warning_time,
+            t.overdue_time
+        from flow_task t
+            left join flow_definition d on t.definition_id = d.id
+            left join flow_instance i on t.instance_id = i.id
+            left join flow_instance_biz_ext biz on biz.instance_id = i.id
+        where t.id = #{taskId}
+    </select>
+
+    <update id="updateLock">
+        update flow_task set lock_by = #{lockBy} where id = #{taskId}
+    </update>
+
+    <update id="updateEarlyWarningTime">
+        update flow_task set early_warning_time = #{earlyWarningTime} where id = #{taskId}
+    </update>
+
+    <update id="updateOverdueTime">
+        update flow_task set overdue_time = #{overdueTime} where id = #{taskId}
+    </update>
+</mapper>

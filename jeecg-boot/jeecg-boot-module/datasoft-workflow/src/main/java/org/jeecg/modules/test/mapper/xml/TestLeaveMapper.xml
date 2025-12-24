@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.test.mapper.TestLeaveMapper">
+
+    <select id="pageListVo" resultType="org.jeecg.modules.test.domain.vo.TestLeaveVo">
+        SELECT
+            t.*,
+            f.flow_status
+        FROM
+            (SELECT * FROM test_leave ${ew.customSqlSegment}) t
+        LEFT JOIN
+            flow_instance f ON t.instance_id = f.id
+
+        ORDER BY t.create_time DESC
+    </select>
+</mapper>

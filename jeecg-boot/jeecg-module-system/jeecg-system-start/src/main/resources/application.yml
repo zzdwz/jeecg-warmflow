@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: datasoft-frame
+  profiles:
+    active: '@profile.name@'
+
+--- # warm-flow工作流配置
+warm-flow:
+  # 是否开启工作流，默认true
+  enabled: true
+  # token名称  （重要)
+  token-name: X-Access-Token
+  # 是否开启设计器ui
+  ui: true
+  # 是否显示流程图顶部文字
+  top-text-show: true
+  # 是否渲染节点悬浮提示，默认true
+  node-tooltip: true
